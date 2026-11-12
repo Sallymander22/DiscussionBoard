@@ -1,0 +1,58 @@
+﻿@page
+@using DiscussionBoard.Services
+@model DiscussionBoard.Pages.MyProfileModel
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @Model.StatusMessage
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <form method="post">
+            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="Input.DisplayName" class="form-control" placeholder="Choose a display name" />
+                <label asp-for="Input.DisplayName" class="form-label">Display Name</label>
+                <span asp-validation-for="Input.DisplayName" class="text-danger"></span>
+            </div>
+
+            <h3 class="h5 mt-4 mb-3">Choose Your Avatar</h3>
+            <span asp-validation-for="Input.AvatarId" class="text-danger d-block mb-2"></span>
+
+            <div class="row row-cols-2 row-cols-sm-3 g-3 mb-4">
+                @foreach (var option in AvatarCatalog.Options)
+                {
+                    <div class="col">
+                        <div class="card h-100 text-center p-2">
+                            <img src="@AvatarCatalog.ImagePath(option.Id)"
+                                 alt="Avatar preview selection"
+                                 class="card-img-top mx-auto p-2"
+                                 style="max-width: 100px; aspect-ratio: 1;" />
+                            <div class="card-body p-1">
+                                <div class="form-check d-flex justify-content-center align-items-center">
+                                    <input type="radio" asp-for="Input.AvatarId" value="@option.Id" id="avatar-@option.Id" class="form-check-input" />
+                                    <label class="form-check-label ms-2" for="avatar-@option.Id">@option.Id</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <button type="submit" class="w-100 btn btn-lg btn-primary">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

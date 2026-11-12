@@ -6,5 +6,8 @@ namespace DiscussionBoard.Models
     {
         public ICollection<DiscussionThread> DiscussionThreads { get; set; } = new List<DiscussionThread>();
         public ICollection<Post> Posts { get; set; } = new List<Post>();
+
+        public string? DisplayName { get; set; }
+        public string AvatarId { get; set; } = "default";
     }
 }
