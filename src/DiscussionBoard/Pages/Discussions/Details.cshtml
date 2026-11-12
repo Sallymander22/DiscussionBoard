@@ -1,4 +1,5 @@
 ﻿@page "/Discussion/{id:int}"
+@using DiscussionBoard.Services
 @model DiscussionBoard.Pages.Discussions.DetailsModel
 @{
     ViewData["Title"] = Model.Thread?.Title ?? "Discussion Thread";
@@ -13,8 +14,21 @@
     {
         <div class="card mb-4 border-0 shadow-sm">
             <div class="card-body">
-                <h1 class="display-6 fw-bold">@Model.Thread.Title</h1>
-                <p class="text-muted small">Posted by @(Model.Thread.ApplicationUser?.UserName ?? "Anonymous") on @Model.Thread.CreatedAt.ToString("g")</p>
+                @{
+                    var threadAuthorName = string.IsNullOrWhiteSpace(Model.Thread.ApplicationUser?.DisplayName)
+                        ? "Unconfigured User"
+                        : Model.Thread.ApplicationUser.DisplayName;
+                    var threadAvatarId = AvatarCatalog.IsValid(Model.Thread.ApplicationUser?.AvatarId)
+                        ? Model.Thread.ApplicationUser!.AvatarId!
+                        : "default";
+                }
+                <p class="text-muted small d-flex align-items-center gap-2">
+                    <img src="@AvatarCatalog.ImagePath(threadAvatarId)"
+                         alt="@threadAuthorName avatar"
+                         class="rounded-circle img-fluid"
+                         style="width: 25px; height: 25px; object-fit: cover;" />
+                    <span>Posted by @threadAuthorName</span>
+                </p>
                 <hr />
                 <p class="lead" style="white-space: pre-wrap;">@Model.Thread.Content</p>
             </div>

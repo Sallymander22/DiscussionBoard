@@ -32,6 +32,7 @@ public class DiscussionThreadService
     public async Task<IReadOnlyList<DiscussionThread>> GetForForumAsync(int forumId)
     {
         return await _context.DiscussionThreads
+            .Include(t => t.ApplicationUser)
             .Where(t => t.ForumId == forumId && !t.IsDeleted)
             .OrderByDescending(t => t.Id) //
             .ToListAsync();

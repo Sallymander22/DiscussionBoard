@@ -1,20 +1,31 @@
 ﻿@model DiscussionBoard.Models.DiscussionThread
+@using DiscussionBoard.Services
 
-<div class="card shadow-sm mb-3">
+@{
+    var authorName = string.IsNullOrWhiteSpace(Model.ApplicationUser?.DisplayName)
+        ? "Unconfigured User"
+        : Model.ApplicationUser.DisplayName;
+    var avatarId = AvatarCatalog.IsValid(Model.ApplicationUser?.AvatarId)
+        ? Model.ApplicationUser!.AvatarId!
+        : "default";
+}
+
+<article class="card shadow-sm mb-3">
     <div class="card-body">
         <h4 class="card-title">
-            <a asp-page="/Discussions/Details" asp-route-id="@Model.Id" class="text-decoration-none text-dark fw-semibold">
+            <a asp-page="/Discussions/Details" asp-route-id="@Model.Id" class="text-decoration-none">
                 @Model.Title
             </a>
         </h4>
         <p class="card-text text-secondary text-truncate">@Model.Content</p>
-        <div class="d-flex justify-content-between align-items-center text-muted small mt-3">
-            <div>
-                Posted on @Model.CreatedAt.ToString("g")
+        <div class="d-flex justify-content-between align-items-center text-muted small">
+            <div class="d-flex align-items-center gap-2">
+                <img src="@AvatarCatalog.ImagePath(avatarId)"
+                     alt="@authorName avatar"
+                     class="rounded-circle img-fluid"
+                     style="width: 25px; height: 25px; object-fit: cover;" />
+                <span>Posted by @authorName on @Model.CreatedAt.ToString("g")</span>
             </div>
         </div>
     </div>
-</div>
-
-
-
+</article>

@@ -1,9 +1,26 @@
 ﻿@model DiscussionBoard.Services.PostTreeBuilder.Node
+@using DiscussionBoard.Services
 
 <article class="card mb-3 border-start border-primary border-4 shadow-sm post-item" aria-label="Post" data-post-id="@Model.Post.Id" id="post-@Model.Post.Id">
     <div class="card-body">
         <p class="mb-1">@Model.Post.Content</p>
-        <small class="text-muted"><strong>@(Model.Post.ApplicationUser?.UserName ?? "Anonymous")</strong> — @Model.Post.CreatedAt.ToLocalTime().ToString("g")</small>
+        @{
+            var postAuthorName = string.IsNullOrWhiteSpace(Model.Post.ApplicationUser?.DisplayName)
+                ? "Unconfigured User"
+                : Model.Post.ApplicationUser.DisplayName;
+            var postAvatarId = AvatarCatalog.IsValid(Model.Post.ApplicationUser?.AvatarId)
+                ? Model.Post.ApplicationUser!.AvatarId!
+                : "default";
+        }
+        <small class="text-muted d-flex align-items-center gap-2">
+            <img src="@AvatarCatalog.ImagePath(postAvatarId)"
+                 alt="@postAuthorName avatar"
+                 class="rounded-circle img-fluid"
+                 style="width: 25px; height: 25px; object-fit: cover;" />
+            <strong>@postAuthorName</strong>
+            <span>— @Model.Post.CreatedAt.ToString("g")</span>
+        </small>
+
 
         @if (User.Identity?.IsAuthenticated == true)
         {
@@ -17,7 +34,7 @@
                 </form>
             </details>
         }
-
+    </div>
         @* This recursively displays the replies to build the visual hierarchy *@
         @if (Model.Replies.Count > 0)
         {
@@ -28,5 +45,4 @@
                 }
             </div>
         }
-    </div>
 </article>

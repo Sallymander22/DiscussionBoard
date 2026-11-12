@@ -28,8 +28,10 @@ public class DetailsModel : PageModel
             return NotFound();
         }
         var threadsList = await _context.DiscussionThreads
+            .Include(t => t.ApplicationUser)
             .Where(t => t.ForumId == id && !t.IsDeleted)
             .ToListAsync();
+
 
         Threads = threadsList
                 .OrderByDescending(t => t.CreatedAt)
