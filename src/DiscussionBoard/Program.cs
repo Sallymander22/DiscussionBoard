@@ -5,12 +5,13 @@ using DiscussionBoard.Models;
 using DiscussionBoard.Services;
 using Serilog;
 using Serilog.Formatting.Compact;
+//using DiscussionBoard.Authorization;
 
 namespace DiscussionBoard
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -41,11 +42,11 @@ namespace DiscussionBoard
             builder.Services.AddScoped<UserProfileService>();
             builder.Services.AddScoped<IUserProfileService, UserProfileService>();
             builder.Services.AddScoped<UserProfileService>();
-            //pls ignore that it's registered 4 times i struggled w this so bad
+            //pls ignore that it's registered 4 times I struggled w this so bad
 
             builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
                     options.SignIn.RequireConfirmedAccount = !builder.Environment.IsDevelopment())
-                .AddEntityFrameworkStores<ApplicationDbContext>();
+                .AddEntityFrameworkStores<ApplicationDbContext>().AddRoles<IdentityRole>();
 
             builder.Services.AddRazorPages(options =>
             {
@@ -83,6 +84,20 @@ namespace DiscussionBoard
 
             app.MapRazorPages()
                 .WithStaticAssets();
+
+            // if (args.Contains("--bootstrap-admin", StringComparer.Ordinal))
+            // {
+            //     if (!app.Environment.IsDevelopment())
+            //     {
+            //         throw new InvalidOperationException("This bootstrap tool is Development-only.");
+            //     }
+            //
+            //     await AdminBootstrapper.BootstrapAsync(
+            //         app.Services,
+            //         app.Configuration["BootstrapAdmin:Email"]
+            //     );
+            //     return;
+            // }
 
             app.Run();
         }
