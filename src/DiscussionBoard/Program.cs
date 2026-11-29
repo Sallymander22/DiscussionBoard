@@ -5,7 +5,8 @@ using DiscussionBoard.Models;
 using DiscussionBoard.Services;
 using Serilog;
 using Serilog.Formatting.Compact;
-//using DiscussionBoard.Authorization;
+using DiscussionBoard.Authorization;
+using Microsoft.AspNetCore.Authorization;
 
 namespace DiscussionBoard
 {
@@ -44,9 +45,23 @@ namespace DiscussionBoard
             builder.Services.AddScoped<UserProfileService>();
             //pls ignore that it's registered 4 times I struggled w this so bad
 
+            builder.Services.AddScoped<IApplicationAuthorizationService, ApplicationAuthorizationService>();
+
             builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
                     options.SignIn.RequireConfirmedAccount = !builder.Environment.IsDevelopment())
-                .AddEntityFrameworkStores<ApplicationDbContext>().AddRoles<IdentityRole>();
+                .AddRoles<IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>();
+
+            builder.Services.AddAuthorization(options =>
+            {
+                options.AddPolicy(
+                    ApplicationAuthorizationPolicies.IsOwnerOrAdmin,
+                    policy =>
+                        policy.Requirements.Add(
+                            new IsOwnerOrAdminRequirement()));
+            });
+
+            builder.Services.AddScoped<IAuthorizationHandler,
+                IsOwnerOrAdminHandler>();
 
             builder.Services.AddRazorPages(options =>
             {
@@ -84,20 +99,6 @@ namespace DiscussionBoard
 
             app.MapRazorPages()
                 .WithStaticAssets();
-
-            // if (args.Contains("--bootstrap-admin", StringComparer.Ordinal))
-            // {
-            //     if (!app.Environment.IsDevelopment())
-            //     {
-            //         throw new InvalidOperationException("This bootstrap tool is Development-only.");
-            //     }
-            //
-            //     await AdminBootstrapper.BootstrapAsync(
-            //         app.Services,
-            //         app.Configuration["BootstrapAdmin:Email"]
-            //     );
-            //     return;
-            // }
 
             app.Run();
         }

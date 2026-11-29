@@ -1,0 +1,64 @@
+﻿@page
+@model DiscussionBoard.Pages.Admin.UsersModel
+@using DiscussionBoard.Authorization
+
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<h2>Manage Admin Roles</h2>
+
+@* Status Alerts *@
+@if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+{
+    <div class="alert alert-success" role="alert">
+        @Model.StatusMessage
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">
+        @Model.ErrorMessage
+    </div>
+}
+
+@* Form 1: Select User *@
+<form method="post" class="mb-4">
+    <div class="mb-3">
+        <label asp-for="SelectedUserId" class="form-label">Select a User</label>
+        <select asp-for="SelectedUserId" asp-items="Model.UserOptions" class="form-select">
+            <option value="">-- Select User --</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Load User</button>
+</form>
+
+@* Form 2: Manage Admin Role *@
+@if (Model.SelectedUser != null)
+{
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">@Model.SelectedUser.DisplayName</h5>
+            <p class="card-text text-muted">@Model.SelectedUser.Email</p>
+
+            <form method="post" asp-page-handler="UpdateRole">
+                <input type="hidden" asp-for="TargetUserId" value="@Model.SelectedUser.Id" />
+                <input type="hidden" asp-for="Role" value="@ApplicationRoles.Admin" />
+
+                @if (Model.IsSelectedUserAdmin)
+                {
+                    <button type="submit" name="ActionType" value="Remove" class="btn btn-danger">
+                        Remove Admin
+                    </button>
+                }
+                else
+                {
+                    <button type="submit" name="ActionType" value="Add" class="btn btn-success">
+                        Add Admin
+                    </button>
+                }
+            </form>
+        </div>
+    </div>
+}
