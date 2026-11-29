@@ -46,4 +46,27 @@ public class PostService
             throw;
         }
     }
+
+    public async Task<Post?> GetAsync(int id)
+    {
+        return await _context.Posts
+            .Include(p => p.ApplicationUser)
+            .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted);
+    }
+
+    public async Task UpdateAsync(Post post)
+    {
+        var existingPost = await _context.Posts
+            .FirstOrDefaultAsync(p => p.Id == post.Id);
+
+        if (existingPost == null)
+        {
+            return;
+        }
+
+        existingPost.Title = post.Title;
+        existingPost.Content = post.Content;
+
+        await _context.SaveChangesAsync();
+    }
 }

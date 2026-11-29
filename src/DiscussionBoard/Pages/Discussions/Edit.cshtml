@@ -1,0 +1,11 @@
+﻿@page "/Thread/Edit/{id:int}"
+@model DiscussionBoard.Pages.Discussions.ThreadEditModel
+
+<form method="post">
+    @Html.AntiForgeryToken()
+
+    <input asp-for="Input.Title" class="form-control" />
+    <textarea asp-for="Input.Content" class="form-control"></textarea>
+
+    <button type="submit">Save</button>
+</form>

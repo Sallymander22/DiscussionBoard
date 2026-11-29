@@ -2,6 +2,7 @@
 using DiscussionBoard.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using DiscussionBoard.Authorization;
 
 namespace DiscussionBoard.Authorization
 {

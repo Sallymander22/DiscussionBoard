@@ -66,7 +66,10 @@ namespace DiscussionBoard.Pages.Admin // Adjust to match your folder path
                 ErrorMessage = "The selected user could not be found.";
             }
 
-            return Page();
+            return RedirectToPage(new
+            {
+                SelectedUserId
+            });
         }
 
         // Form 2 Handler: Add or Remove Admin Role
@@ -111,9 +114,10 @@ namespace DiscussionBoard.Pages.Admin // Adjust to match your folder path
 
             }
 
-            SelectedUserId = TargetUserId;
-            await LoadPageDataAsync();
-            return Page();
+            return RedirectToPage(new
+            {
+                SelectedUserId = TargetUserId
+            });
         }
 
         private async Task LoadPageDataAsync()
@@ -138,6 +142,26 @@ namespace DiscussionBoard.Pages.Admin // Adjust to match your folder path
                         SelectedUser, ApplicationRoles.Admin);
                 }
             }
+        }
+
+        public async Task<IActionResult> OnPostAddAsync()
+        {
+            await _authorizationService.AddRoleAsync(
+                User,
+                SelectedUserId!,
+                ApplicationRoles.Admin);
+
+            return RedirectToPage();
+        }
+
+        public async Task<IActionResult> OnPostRemoveAsync()
+        {
+            await _authorizationService.RemoveRoleAsync(
+                User,
+                SelectedUserId!,
+                ApplicationRoles.Admin);
+
+            return RedirectToPage();
         }
     }
 }

@@ -48,13 +48,13 @@
 
                 @if (Model.IsSelectedUserAdmin)
                 {
-                    <button type="submit" name="ActionType" value="Remove" class="btn btn-danger">
+                    <button type="submit" asp-page-handler="Remove" class="btn btn-danger">
                         Remove Admin
                     </button>
                 }
                 else
                 {
-                    <button type="submit" name="ActionType" value="Add" class="btn btn-success">
+                    <button type="submit" asp-page-handler="Add" class="btn btn-success">
                         Add Admin
                     </button>
                 }

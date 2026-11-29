@@ -2,6 +2,7 @@ using DiscussionBoard.Authorization;
 using DiscussionBoard.Pages;
 using DiscussionBoard.Pages.Admin;
 using Microsoft.AspNetCore.Authorization;
+using DiscussionBoard.Pages.Discussions;
 
 namespace DiscussionBoard.Tests.Authorization;
 
