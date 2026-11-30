@@ -19,13 +19,11 @@ namespace DiscussionBoard
             // Get the location of the Logs folder for SeriLog
             string logPath = Path.Combine(builder.Environment.ContentRootPath, "Logs",  "discussionboard-.json");
 
-            builder.Services.AddSerilog((services, configuration) => configuration
-                .WriteTo.Console()
-                .WriteTo.File(
-                    new RenderedCompactJsonFormatter(),
-                    logPath,
-                    rollingInterval: RollingInterval.Day,
-                    shared: true)
+            builder.Configuration["LogPath"] = logPath;
+
+            builder.Services.AddSerilog(
+                (services, configuration) =>
+                    configuration.ReadFrom.Configuration(builder.Configuration)
             );
 
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
@@ -89,6 +87,21 @@ namespace DiscussionBoard
             }
 
             app.UseHttpsRedirection();
+
+            app.Use(async (context, next) =>
+            {
+                context.Response.Headers.Append("Content-Security-Policy",
+                    "default-src 'self'; " +
+                    "script-src 'self'; " +
+                    "style-src 'self'; " +
+                    "img-src 'self' data: https:; " +
+                    "font-src 'self'; " +
+                    "base-uri 'self'; " +
+                    "form-action 'self'; " +
+                    "frame-ancestors 'none';");
+
+                await next();
+            });
 
             app.UseRouting();
 

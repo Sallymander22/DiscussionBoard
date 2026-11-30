@@ -45,6 +45,11 @@ public class DiscussionThreadService
             thread.CreatedAt = DateTimeOffset.UtcNow;
             _context.DiscussionThreads.Add(thread);
             await _context.SaveChangesAsync();
+
+            _logger?.LogInformation(
+                "Discussion thread {ThreadId} created in forum {ForumId}",
+                thread.Id,
+                thread.ForumId);
         }
         catch (Exception ex)
         {

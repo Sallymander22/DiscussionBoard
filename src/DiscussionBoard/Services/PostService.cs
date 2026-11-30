@@ -39,6 +39,11 @@ public class PostService
             post.CreatedAt = DateTimeOffset.UtcNow;
             _context.Posts.Add(post);
             await _context.SaveChangesAsync();
+
+            _logger?.LogInformation(
+                "Discussion post {PostId} created in thread {ThreadId}",
+                post.Id,
+                post.DiscussionThreadId);
         }
         catch (Exception ex)
         {
