@@ -17,9 +17,8 @@ namespace DiscussionBoard
             var builder = WebApplication.CreateBuilder(args);
 
             // Get the location of the Logs folder for SeriLog
-            string logPath = Path.Combine(builder.Environment.ContentRootPath, "Logs",  "discussionboard-.json");
-
-            builder.Configuration["LogPath"] = logPath;
+            var logPath = Path.Combine(builder.Environment.ContentRootPath, "Logs", "discussionboard-.json");
+            builder.Configuration["Serilog:WriteTo:1:Args:configure:0:Args:path"] = logPath;
 
             builder.Services.AddSerilog(
                 (services, configuration) =>
