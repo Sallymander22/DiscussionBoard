@@ -7,6 +7,8 @@ using Serilog;
 using Serilog.Formatting.Compact;
 using DiscussionBoard.Authorization;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 
 namespace DiscussionBoard
 {
@@ -70,7 +72,29 @@ namespace DiscussionBoard
 
             builder.Services.AddSingleton<ILogReader, JsonLogReader>();
 
+            builder.Services.Configure<ForwardedHeadersOptions>(options =>
+            {
+                options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+                options.KnownNetworks.Clear();
+                options.KnownProxies.Clear();
+            });
+
+            var keysPath = Path.Combine(builder.Environment.ContentRootPath, "Data", "keys");
+            Directory.CreateDirectory(keysPath);
+            builder.Services.AddDataProtection()
+                .PersistKeysToFileSystem(new DirectoryInfo(keysPath))
+                .SetApplicationName("DiscussionBoard");
+
             var app = builder.Build();
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "Data"));
+                await db.Database.MigrateAsync();
+            }
+
+            app.UseForwardedHeaders();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())

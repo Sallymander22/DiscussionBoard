@@ -44,3 +44,4 @@ Thumbs.db
 *.pem
 *.pfx
 zap-reports/
+*.crt

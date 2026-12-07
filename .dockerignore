@@ -19,3 +19,4 @@ src/DiscussionBoard/Logs/
 *.pem
 *.pfx
 zap-reports/
+*.crt
