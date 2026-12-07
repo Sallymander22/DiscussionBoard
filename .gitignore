@@ -36,3 +36,11 @@ Thumbs.db
 **/coverage.cobertura.xml
 **/*.coverage
 **/*.coveragexml
+
+# Environment, certificates, and security scan artifacts
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+zap-reports/
