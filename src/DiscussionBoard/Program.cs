@@ -79,6 +79,8 @@ namespace DiscussionBoard
                 options.KnownProxies.Clear();
             });
 
+            builder.Services.AddScoped<IPrivateMessageService, PrivateMessageService>();
+
             var keysPath = Path.Combine(builder.Environment.ContentRootPath, "Data", "keys");
             Directory.CreateDirectory(keysPath);
             builder.Services.AddDataProtection()

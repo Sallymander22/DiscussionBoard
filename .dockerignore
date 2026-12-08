@@ -20,3 +20,4 @@ src/DiscussionBoard/Logs/
 *.pfx
 zap-reports/
 *.crt
+src/DiscussionBoard/Data/keys/

@@ -1,0 +1,32 @@
+﻿@page "{id:int}"
+@model DiscussionBoard.Pages.Messages.DetailsModel
+@{
+    ViewData["Title"] = Model.Message.Subject;
+}
+
+<div class="card mt-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">@Model.Message.Subject</h4>
+        <span class="badge @(Model.Message.IsRead ? "bg-secondary" : "bg-primary")">
+            @(Model.Message.IsRead ? "Read" : "Unread")
+        </span>
+    </div>
+    <div class="card-body">
+        <p class="text-muted mb-1">
+            <strong>From:</strong> @(Model.Message.Sender?.DisplayName ?? Model.Message.Sender?.UserName)
+        </p>
+        <p class="text-muted mb-3">
+            <strong>To:</strong> @(Model.Message.Recipient?.DisplayName ?? Model.Message.Recipient?.UserName)
+            &bull; <strong>Sent:</strong> @Model.Message.SentAt.ToString("f") UTC
+        </p>
+        <hr />
+        <div style="white-space: pre-wrap;">@Model.Message.Body</div>
+    </div>
+    <div class="card-footer">
+        <a asp-page="Index" class="btn btn-outline-secondary">Back to Inbox</a>
+        @if (Model.Message.Sender?.UserName != null && Model.Message.Sender.UserName != User.Identity?.Name)
+        {
+            <a asp-page="Create" asp-route-to="@Model.Message.Sender.UserName" class="btn btn-primary ms-2">Reply</a>
+        }
+    </div>
+</div>

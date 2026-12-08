@@ -1,0 +1,53 @@
+﻿@page
+@model DiscussionBoard.Pages.Messages.IndexModel
+@{
+    ViewData["Title"] = "Inbox";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Private Messages - Inbox</h2>
+    <div>
+        <a asp-page="Sent" class="btn btn-outline-secondary me-2">Sent</a>
+        <a asp-page="Create" class="btn btn-primary">New Message</a>
+    </div>
+</div>
+
+@if (!Model.Messages.Any())
+{
+    <div class="alert alert-info">Your inbox is empty.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr>
+                <th>Status</th>
+                <th>From</th>
+                <th>Subject</th>
+                <th>Sent</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var msg in Model.Messages)
+            {
+                <tr class="@(msg.IsRead ? "" : "fw-bold")">
+                    <td>
+                        @if (msg.IsRead)
+                        {
+                            <span class="badge bg-secondary">Read</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-primary">Unread</span>
+                        }
+                    </td>
+                    <td>@(msg.Sender?.DisplayName ?? msg.Sender?.UserName ?? "Unknown")</td>
+                    <td><a asp-page="Details" asp-route-id="@msg.Id">@msg.Subject</a></td>
+                    <td>@msg.SentAt.ToString("g") UTC</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

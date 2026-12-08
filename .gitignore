@@ -45,3 +45,4 @@ Thumbs.db
 *.pfx
 zap-reports/
 *.crt
+src/DiscussionBoard/Data/keys/

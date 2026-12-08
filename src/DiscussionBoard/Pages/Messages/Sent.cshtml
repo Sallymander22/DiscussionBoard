@@ -1,0 +1,44 @@
+﻿@page
+@model DiscussionBoard.Pages.Messages.SentModel
+@{
+    ViewData["Title"] = "Sent Messages";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Private Messages - Sent</h2>
+    <div>
+        <a asp-page="Index" class="btn btn-outline-secondary me-2">Inbox</a>
+        <a asp-page="Create" class="btn btn-primary">New Message</a>
+    </div>
+</div>
+
+@if (!Model.Messages.Any())
+{
+    <div class="alert alert-info">You have not sent any private messages yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr>
+                <th>To</th>
+                <th>Subject</th>
+                <th>Sent</th>
+                <th>Recipient Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var msg in Model.Messages)
+            {
+                <tr>
+                    <td>@(msg.Recipient?.DisplayName ?? msg.Recipient?.UserName ?? "Unknown")</td>
+                    <td><a asp-page="Details" asp-route-id="@msg.Id">@msg.Subject</a></td>
+                    <td>@msg.SentAt.ToString("g") UTC</td>
+                    <td>@(msg.IsRead ? "Read" : "Unread")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
