@@ -12,5 +12,6 @@ EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080
 ENV ASPNETCORE_ENVIRONMENT=Production
 COPY --from=build /app/publish .
-RUN mkdir -p /app/Data /app/Logs
+RUN mkdir -p /app/Data /app/Logs && chown -R $APP_UID:$APP_UID /app/Data /app/Logs
+USER $APP_UID
 ENTRYPOINT ["dotnet", "DiscussionBoard.dll"]

@@ -21,3 +21,4 @@ src/DiscussionBoard/Logs/
 zap-reports/
 *.crt
 src/DiscussionBoard/Data/keys/
+src/DiscussionBoard/Logs/

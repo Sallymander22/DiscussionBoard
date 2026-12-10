@@ -1,4 +1,11 @@
 services:
+  volume-init:
+    image: alpine:latest
+    command: sh -c "mkdir -p /app/Data /app/Logs && chown -R 1654:1654 /app/Data /app/Logs"
+    volumes:
+      - discussionboard-data:/app/Data
+      - discussionboard-logs:/app/Logs
+
   discussionboard:
     build:
       context: .
@@ -6,23 +13,26 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ConnectionStrings__DefaultConnection=DataSource=/app/Data/discussion.db
+      - AdminAccount__Email=${ADMIN_EMAIL}
+      - AdminAccount__Password=${ADMIN_PASSWORD}
     volumes:
-      - db_data:/app/Data
-      - app_logs:/app/Logs
+      - discussionboard-data:/app/Data
+      - discussionboard-logs:/app/Logs
+    depends_on:
+      volume-init:
+        condition: service_completed_successfully
     restart: unless-stopped
 
   nginx:
     image: nginx:alpine
     ports:
       - "80:80"
-      - "443:443"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./nginx/certs:/etc/nginx/certs:ro
     depends_on:
       - discussionboard
     restart: unless-stopped
 
 volumes:
-  db_data:
-  app_logs:
+  discussionboard-data:
+  discussionboard-logs:
